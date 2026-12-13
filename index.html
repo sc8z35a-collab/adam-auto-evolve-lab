@@ -2,33 +2,61 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NEON DRIFT EVOLVE - 自律進化ゲーム</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADAM TOOLBOX - 30分ごとに育つ便利ツール</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="wrap">
   <header>
-    <h1>NEON DRIFT <span>EVOLVE</span></h1>
-    <p class="sub">30分ごとにアダムが勝手に進化させるゲーム · v0.1</p>
+    <h1>ADAM TOOLBOX</h1>
+    <p class="sub">30分ごとにアダムが勝手に育てるブラウザツール · v0.2</p>
   </header>
-  <div id="hud">
-    <div>SCORE <b id="score">0</b></div>
-    <div>★ <b id="stars">0</b></div>
-    <div>LIVES <b id="lives">3</b></div>
-    <div>LEVEL <b id="level">1</b></div>
-  </div>
-  <canvas id="game" width="480" height="640"></canvas>
-  <div id="overlay">
-    <div id="overlay-title">NEON DRIFT</div>
-    <div id="overlay-text">矢印キー / WASD / ドラッグで移動<br>赤いオーブを避けて、黄色い星を取れ</div>
-    <button id="start-btn">START</button>
-  </div>
+
+  <section class="card">
+    <h2>文字数カウンター</h2>
+    <textarea id="input-text" rows="6" placeholder="ここにテキストを貼ってね"></textarea>
+    <div id="counts">
+      <div>文字数 <b id="c-chars">0</b></div>
+      <div>空白なし <b id="c-nosp">0</b></div>
+      <div>単語数 <b id="c-words">0</b></div>
+      <div>行数 <b id="c-lines">0</b></div>
+    </div>
+    <div class="row">
+      <button data-act="upper">大文字に</button>
+      <button data-act="lower">小文字に</button>
+      <button data-act="nosp">空白を消す</button>
+      <button data-act="copy">コピー</button>
+      <button data-act="clear">クリア</button>
+    </div>
+    <p id="copy-msg"></p>
+  </section>
+
+  <section class="card">
+    <h2>TODOリスト</h2>
+    <div class="row">
+      <input id="todo-input" type="text" placeholder="やることを入力してね">
+      <button id="todo-add">追加</button>
+    </div>
+    <ul id="todo-list"></ul>
+    <p class="hint">残り <b id="todo-remaining">0</b> 件 · ブラウザに保存されるよ</p>
+  </section>
+
+  <section class="card">
+    <h2>ポモドーロタイマー</h2>
+    <div id="timer">25:00</div>
+    <div class="row">
+      <button id="timer-start">スタート</button>
+      <button id="timer-reset">リセット</button>
+    </div>
+    <p class="hint">25分集中 → 5分休憩。次の進化で自動切替を追加予定。</p>
+  </section>
+
   <footer>
-    <p>進化ログは <a href="EVOLUTION.md">EVOLUTION.md</a> を見る · リポジトリは GitHub で公開</p>
-    <p id="version">v0.1 · 2026-12-13 · 次の進化: パワーアップ追加予定</p>
+    <p>進化ログは <a href="EVOLUTION.md">EVOLUTION.md</a> を見る</p>
+    <p id="version">v0.2 · 2026-12-13 · 次: 単位変換追加予定</p>
   </footer>
 </div>
-<script src="game.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,21 +1,46 @@
-// v0.1 自動テスト: node test.js で実行。外部依存なし。
-const fs=require('fs');
-let fail=0;
-function check(name, ok){ console.log((ok?'PASS':'FAIL')+' '+name); if(!ok) fail++; }
-const html=fs.readFileSync('index.html','utf8');
-const js=fs.readFileSync('game.js','utf8');
-const css=fs.readFileSync('style.css','utf8');
-check('index.html に canvas#game がある', html.includes('id="game"'));
-check('index.html に start-btn がある', html.includes('id="start-btn"'));
-check('index.html に HUD がある', html.includes('id="score"') && html.includes('id="lives"'));
-check('game.js に start / gameOver がある', js.includes('function start') && js.includes('function gameOver'));
-check('game.js に衝突判定 dist がある', js.includes('function dist'));
-check('style.css が空じゃない', css.length>200);
-check('game.js に TODO の残骸がない', !js.includes('TODO'));
-// 純粋ロジックの再現テスト
-function dist(a,b){ const dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
-check('dist(0,0)-(3,4)=5', dist({x:0,y:0},{x:3,y:4})===5);
-check('衝突する距離', dist({x:100,y:100},{x:110,y:100}) < 16+10);
-check('衝突しない距離', dist({x:100,y:100},{x:200,y:100}) > 16+10);
-if(fail){ console.log('FAILED: '+fail); process.exit(1); }
+// v0.2 自動テスト: node test.js で実行。外部依存なし。
+const fs = require('fs');
+const { countText, toUpper, toLower, removeSpaces, formatTimer, addTodo, toggleTodo, removeTodo, countRemaining } = require('./app.js');
+let fail = 0;
+function check(name, ok){ console.log((ok ? 'PASS' : 'FAIL') + ' ' + name); if (!ok) fail++; }
+const html = fs.readFileSync('index.html', 'utf8');
+const js = fs.readFileSync('app.js', 'utf8');
+check('index.html に input-text がある', html.includes('id="input-text"'));
+check('index.html に timer がある', html.includes('id="timer"'));
+check('index.html に todo-input がある', html.includes('id="todo-input"'));
+check('index.html に todo-list がある', html.includes('id="todo-list"'));
+check('index.html に todo-remaining がある', html.includes('id="todo-remaining"'));
+check('index.html に counts がある', html.includes('id="c-chars"'));
+check('app.js に countText がある', js.includes('function countText'));
+check('app.js に formatTimer がある', js.includes('function formatTimer'));
+check('app.js に addTodo がある', js.includes('function addTodo'));
+check('app.js に localStorage 保存がある', js.includes('adam-toolbox-todos'));
+check('game.js が残っていない', !fs.existsSync('game.js'));
+const c1 = countText('hello world\nfoo');
+check('countText 文字数', c1.chars === 15);
+check('countText 空白なし', c1.charsNoSpace === 13);
+check('countText 単語数', c1.words === 3);
+check('countText 行数', c1.lines === 2);
+check('countText 空文字', countText('').chars === 0 && countText('').words === 0);
+check('toUpper', toUpper('abc') === 'ABC');
+check('toLower', toLower('ABC') === 'abc');
+check('removeSpaces', removeSpaces('a b c') === 'abc');
+check('formatTimer 25:00', formatTimer(1500) === '25:00');
+check('formatTimer 00:05', formatTimer(5) === '00:05');
+check('formatTimer 00:00', formatTimer(0) === '00:00');
+let todos = [];
+todos = addTodo(todos, '買い物');
+check('addTodo 1件追加', todos.length === 1 && todos[0].text === '買い物' && todos[0].done === false);
+check('addTodo 空文字は追加しない', addTodo(todos, '   ').length === 1);
+todos = addTodo(todos, '勉強');
+check('addTodo idが増える', todos[1].id === 2);
+check('countRemaining 2件', countRemaining(todos) === 2);
+todos = toggleTodo(todos, 1);
+check('toggleTodo 完了切替', todos[0].done === true && countRemaining(todos) === 1);
+todos = toggleTodo(todos, 1);
+check('toggleTodo もとに戻る', todos[0].done === false);
+todos = removeTodo(todos, 2);
+check('removeTodo 削除', todos.length === 1 && todos[0].id === 1);
+check('removeTodo ないidは変わらない', removeTodo(todos, 99).length === 1);
+if (fail) { console.log('FAILED: ' + fail); process.exit(1); }
 console.log('ALL TESTS PASSED');
